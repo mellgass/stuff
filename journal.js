@@ -5,7 +5,7 @@ const journal = document.getElementById("journal");
 const bookBlock = document.getElementById("book-block");
 const paper = document.getElementById("paper");
 const cover = document.getElementById("cover");
-const closeButton = document.getElementById("close");
+const binding = document.getElementById("binding");
 const previousButton = document.getElementById("prev");
 const nextButton = document.getElementById("next");
 const readingPosition = document.getElementById("reading-position");
@@ -31,7 +31,8 @@ function makePage(index) {
   if (entry.image) {
     const image = document.createElement("img");
     image.src = entry.image;
-    image.alt = "Sketch of " + entry.name;
+    image.alt = entry.alt || "Sketch of " + entry.name;
+    image.decoding = "async";
     image.draggable = false;
     page.append(image);
   }
@@ -67,8 +68,16 @@ for (let i = 0; i < spreadCount - 1; i++) {
 paper.append(makePage(2 * spreadCount - 1));
 
 function updateControls() {
-  previousButton.hidden = requestedSpread === 0;
-  nextButton.hidden = requestedSpread === spreadCount - 1;
+  const settled = !activeTurn && spread === requestedSpread;
+  for (const [button, isCover, action, coverAction] of [
+    [previousButton, settled && spread === 0, "Previous pages", "Close front cover"],
+    [nextButton, settled && spread === spreadCount - 1, "Next pages", "Close back cover"]
+  ]) {
+    const label = isCover ? coverAction : action;
+    button.classList.toggle("cover-corner", isCover);
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
 }
 
 function updatePageAccess() {
@@ -83,12 +92,14 @@ function updatePageAccess() {
 }
 
 function settleSpread() {
+  journal.classList.toggle("back-cover", spreadCount > 1 && spread === spreadCount - 1);
   sheets.forEach((sheet, index) => {
     const onLeft = index < spread;
     sheet.classList.toggle("turned", onLeft);
     sheet.style.zIndex = onLeft ? index + 1 : sheets.length - index;
   });
   updatePageAccess();
+  updateControls();
   if (opened && spread === requestedSpread) {
     const titles = entries.slice(2 * spread, 2 * spread + 2).map(entry => entry.name);
     readingPosition.textContent = titles.join(" and ") + ". Spread " + (spread + 1) + " of " + spreadCount + ".";
@@ -134,14 +145,19 @@ function playNextTurn() {
   );
   activeTurn = { sheet, destination, animation };
   updatePageAccess();
+  updateControls();
   animation.onfinish = finishTurn;
   animation.oncancel = finishTurn;
 }
 
-function requestTurn(direction) {
+function requestTurn(direction, allowClose = true) {
   if (!opened) return;
-  requestedSpread = Math.max(0, Math.min(spreadCount - 1, requestedSpread + direction));
-  updateControls();
+  const target = requestedSpread + direction;
+  if (target < 0 || target >= spreadCount) {
+    if (allowClose && !activeTurn && requestedSpread === spread) setOpen(false);
+    return;
+  }
+  requestedSpread = target;
   playNextTurn();
 }
 
@@ -159,29 +175,24 @@ function setOpen(value) {
   bookBlock.setAttribute("aria-hidden", String(!opened));
   cover.setAttribute("aria-expanded", String(opened));
   cover.inert = opened;
-  closeButton.hidden = !opened;
-  updateControls();
   settleSpread();
-  const focusTarget = opened ? pages[2 * spread].querySelector("a") || closeButton : cover;
+  const focusTarget = opened ? pages[2 * spread].querySelector("a") || binding : cover;
   focusTarget.focus({ preventScroll: true });
 }
 
 cover.addEventListener("click", () => setOpen(true));
-closeButton.addEventListener("click", () => setOpen(false));
+binding.addEventListener("click", () => setOpen(false));
 previousButton.addEventListener("click", () => requestTurn(-1));
 nextButton.addEventListener("click", () => requestTurn(1));
 reducedMotion.addEventListener?.("change", () => {
   if (reducedMotion.matches && activeTurn) finishTurn();
 });
-document.addEventListener("click", event => {
-  if (opened && !journal.contains(event.target)) setOpen(false);
-});
 document.addEventListener("keydown", event => {
   if (!opened || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {
     case "Escape": setOpen(false); break;
-    case "ArrowLeft": requestTurn(-1); break;
-    case "ArrowRight": requestTurn(1); break;
+    case "ArrowLeft": requestTurn(-1, !event.repeat); break;
+    case "ArrowRight": requestTurn(1, !event.repeat); break;
     default: return;
   }
   event.preventDefault();
@@ -213,5 +224,4 @@ paper.addEventListener("click", event => {
   }
 }, true);
 
-updateControls();
 settleSpread();

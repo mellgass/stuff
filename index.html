@@ -4,39 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field journal</title>
-  <link rel="stylesheet" href="journal.css">
+  <link rel="stylesheet" href="journal.css?v=a640a6dfff">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
-  <script defer src="journal.js"></script>
+  <script defer src="journal.js?v=845ac9decb"></script>
 </head>
 <body>
   <main id="journal" aria-label="Illustrated journal">
     <div class="book-block" id="book-block" inert aria-hidden="true">
-      <div class="binding" aria-hidden="true"></div>
+      <button type="button" class="binding" id="binding" aria-label="Close journal cover" aria-controls="book-block" title="Close journal cover"></button>
       <div class="paper" id="paper"></div>
       <nav class="page-controls" aria-label="Turn the pages">
-        <button type="button" class="corner previous" id="prev" aria-label="Previous pages" hidden></button>
-        <button type="button" class="corner next" id="next" aria-label="Next pages" hidden></button>
+        <button type="button" class="corner previous" id="prev" aria-label="Close front cover"></button>
+        <button type="button" class="corner next" id="next" aria-label="Next pages"></button>
       </nav>
     </div>
     <button type="button" class="cover" id="cover" aria-label="Open journal" aria-controls="book-block" aria-expanded="false">
       <span class="cover-lining" aria-hidden="true"></span>
       <img class="cover-front" src="assets/wrap-cover.webp" alt="" draggable="false" fetchpriority="high">
     </button>
-    <button type="button" class="close-journal" id="close" aria-controls="book-block" hidden>Close journal</button>
     <span class="sr-only" id="reading-position" role="status"></span>
   </main>
   <script type="application/json" id="entries">
     [
       {
         "name": "King Starscream",
+        "image": "assets/sketches/starscream.webp",
+        "alt": "Colored-pencil Starscream with a gold coronation crown and a purple cape draped over his jet wings.",
         "url": "https://a.co/d/01w4uS2f"
       },
       {
         "name": "Silksong",
+        "image": "assets/sketches/silksong.webp",
+        "alt": "The red Switch 2 Silksong case, with Hornet’s ivory mask framed by loops of golden silk.",
         "url": "https://www.fangamer.com/products/hollow-knight-silksong-physical-game-nintendo-switch-2"
       },
       {
         "name": "Cassette Player",
+        "image": "assets/sketches/cassette.webp",
+        "alt": "A clear-front silver FiiO cassette player beside lightweight silver headphones with orange foam pads.",
         "url": "https://a.co/d/0gktT94R",
         "extra": {
           "name": "Headphones",
@@ -45,22 +50,32 @@
       },
       {
         "name": "Hanging Trees",
+        "image": "assets/sketches/hanging-trees.webp",
+        "alt": "The teal Malifaux Hanging Trees box beside an unpainted miniature of its crooked tree with two suspended figures.",
         "url": "https://giveusyourmoneypleasethankyou-wyrd.com/collections/holiday-limited-editions/products/nightmare-edition-hanging-trees"
       },
       {
         "name": "Playdate",
+        "image": "assets/sketches/playdate.webp",
+        "alt": "A yellow Playdate handheld with a monochrome screen and its little metal crank folded out.",
         "url": "https://play.date/shop/"
       },
       {
         "name": "LEGO Great Wave",
+        "image": "assets/sketches/great-wave.webp",
+        "alt": "Hokusai’s curling blue wave built from LEGO tiles, with raised white foam and a tan brick frame.",
         "url": "https://ebay.io/m/wiLbTv"
       },
       {
         "name": "Claymore",
+        "image": "assets/sketches/claymore.webp",
+        "alt": "The textured olive-green handle and dark pivot of a closed Benchmade Claymore.",
         "url": "https://www.benchmade.com/products/9070bk-03"
       },
       {
         "name": "STOWA Marine Original Bronze",
+        "image": "assets/sketches/stowa.webp",
+        "alt": "A bronze STOWA watch with a cream dial, small seconds at six, and a stitched brown leather strap.",
         "url": "https://www.stowa.de/marine-original-bronze-vintage-arabic-antique-strap-brown"
       }
     ]

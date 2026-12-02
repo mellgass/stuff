@@ -38,6 +38,7 @@ button:focus-visible, .page a:focus-visible {
 }
 
 #journal.open { transform: translateX(0); }
+#journal.back-cover:not(.open) { transform: translateX(25%); }
 
 .book-block {
   position: absolute;
@@ -53,9 +54,18 @@ button:focus-visible, .page a:focus-visible {
   transition-delay: 0s;
 }
 
+.back-cover:not(.open) .book-block { clip-path: inset(-18% 50% -20% -15%); }
+
 .binding {
+  --lip-x: clamp(5px, 1.3vw, 12px);
+  --lip-y: clamp(6px, 1vw, 11px);
   position: absolute;
-  inset: -1% -.7%;
+  top: calc(0px - var(--lip-y));
+  left: calc(0px - var(--lip-x));
+  width: calc(100% + var(--lip-x) + var(--lip-x));
+  height: calc(100% + var(--lip-y) + var(--lip-y));
+  padding: 0;
+  border: 0;
   border-radius: 1.3% / 2%;
   background: #563722 url("assets/binding-leather.jpg") center / cover;
   box-shadow: 1px 3px 1px #3f271c, 4px 14px 23px #240f0890;
@@ -121,7 +131,12 @@ button:focus-visible, .page a:focus-visible {
 
 .page a {
   z-index: 1;
+  flex: none;
+  display: grid;
+  align-content: center;
+  min-height: 28px;
   max-width: 100%;
+  padding: 0 .1em;
   overflow-wrap: anywhere;
   font: clamp(18px, 4vw, 48px)/1.15 "Great Vibes", "Brush Script MT", cursive;
   color: #513923;
@@ -130,14 +145,18 @@ button:focus-visible, .page a:focus-visible {
 }
 
 .page a:hover { text-decoration: underline; }
-.page a + a { font-size: clamp(15px, 3.2vw, 38px); margin-top: .5em; }
+.page a + a { font-size: clamp(15px, 3.2vw, 38px); margin-top: .12em; }
 .page img {
+  display: block;
   width: 100%;
-  height: 85%;
+  flex: 1 1 0;
+  height: 0;
   min-height: 0;
+  margin-bottom: clamp(6px, 1.6%, 14px);
   object-fit: contain;
   mix-blend-mode: multiply;
-  mask-image: radial-gradient(ellipse, #000 64%, transparent 99%);
+  user-select: none;
+  -webkit-user-drag: none;
 }
 .number { position: absolute; bottom: 2.2%; color: #927c5e; font: 12px Georgia, serif; }
 
@@ -187,6 +206,9 @@ button:focus-visible, .page a:focus-visible {
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 .corner.previous::after { transform: scaleX(-1); inset: 15% 12% 0 0; }
+.corner.cover-corner::after {
+  background: linear-gradient(135deg, transparent 49%, #775139 50%, #ab8056 66%, #69432c 100%);
+}
 .book-block.turning .corner::after { opacity: 0; }
 
 .cover {
@@ -213,6 +235,9 @@ button:focus-visible, .page a:focus-visible {
   transition: transform var(--cover-time) var(--cover-ease), visibility 0s var(--cover-time);
 }
 
+.back-cover .cover { inset: 0 50% 0 0; transform-origin: right center; }
+.back-cover.open .cover { transform: rotateY(180deg); }
+
 .cover-front, .cover-lining {
   position: absolute;
   inset: -1% -1.4%;
@@ -229,6 +254,7 @@ button:focus-visible, .page a:focus-visible {
   transform: translateZ(1px);
   filter: drop-shadow(1px 3px 1px #352016a6) drop-shadow(5px 12px 10px #28150ea6);
 }
+.back-cover .cover-front { transform: translateZ(1px) scaleX(-1); }
 .cover-lining {
   border: clamp(3px, .5vw, 7px) solid #60402b;
   border-radius: 3%;
@@ -237,22 +263,6 @@ button:focus-visible, .page a:focus-visible {
 }
 .open .cover-lining { opacity: 0; transition: opacity 100ms 350ms; }
 
-.close-journal {
-  position: absolute;
-  top: calc(100% + 5px);
-  right: 3%;
-  z-index: 6;
-  min-height: 44px;
-  padding: 8px 15px 9px;
-  border: 1px solid #795a3d;
-  border-top: 0;
-  border-radius: 0 0 7px 7px;
-  color: #fff0d6;
-  background: linear-gradient(#412c20, #573d2b);
-  box-shadow: inset 0 2px 3px #24180d66, 1px 3px 5px #24180d70;
-  font: 14px/1.2 Georgia, serif;
-}
-.close-journal:hover { color: white; background: #674a34; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 @media (max-width: 600px) {
