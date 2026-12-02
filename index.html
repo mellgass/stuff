@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field journal</title>
-  <link rel="stylesheet" href="journal.css?v=0215b974c1">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
+  <link rel="stylesheet" href="journal.css?v=2b7d682104">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Kalam:wght@400;700&amp;display=swap">
   <script defer src="journal.js?v=4f252b1b82"></script>
 </head>
 <body>
@@ -26,11 +26,10 @@
   </main>
   <dialog id="wanted-dialog" aria-labelledby="poster-title">
     <article class="broadside">
-      <button class="dismiss" type="button" aria-label="Close poster" autofocus>×</button>
-      <div class="masthead" aria-hidden="true">WANTED</div>
+      <button class="dismiss" type="button" aria-label="Close poster" autofocus>Close ×</button>
       <img id="poster-art" alt="">
-      <h2 id="poster-title"></h2>
-      <p id="poster-detail" hidden></p>
+      <h2 class="sr-only" id="poster-title"></h2>
+      <p class="sr-only" id="poster-detail" hidden></p>
     </article>
   </dialog>
   <script type="application/json" id="entries">
@@ -116,29 +115,29 @@
         "games": [
           {
             "name": "Tin Star",
-            "image": "assets/posters/tin-star.webp",
+            "image": "assets/broadsides/tin-star.webp",
             "alt": "The mechanical sheriff of East Driftwood on a frontier boardwalk."
           },
           {
             "name": "Great Battle V",
-            "image": "assets/posters/great-battle-v.webp",
+            "image": "assets/broadsides/great-battle-v.webp",
             "alt": "The four armored crossover heroes in a frontier settlement."
           },
           {
             "name": "Sunset Riders",
             "detail": "Sega Genesis",
-            "image": "assets/posters/sunset-riders.webp",
+            "image": "assets/broadsides/sunset-riders.webp",
             "alt": "Billy and Cormano crossing a cattle stampede."
           },
           {
             "name": "Lethal Enforcers 2",
             "detail": "Sega Genesis w/ Justifier",
-            "image": "assets/posters/lethal-enforcers-2.webp",
+            "image": "assets/broadsides/lethal-enforcers-2.webp",
             "alt": "A frontier bank robbery inspired by the opening stage."
           },
           {
             "name": "Wild Gunman",
-            "image": "assets/posters/wild-gunman.webp",
+            "image": "assets/broadsides/wild-gunman.webp",
             "alt": "A lone outlaw facing the player in a desert showdown."
           }
         ]
