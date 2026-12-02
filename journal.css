@@ -304,6 +304,7 @@ button:focus-visible, .page a:focus-visible {
   font-size: clamp(13px, 8cqw, 33px);
   line-height: 1.1;
 }
+.wanted-index li { padding-block: .31em; }
 .wanted-index li::marker { color: #675039; }
 .wanted-index li:nth-child(odd) button { transform: rotate(-1deg); }
 .wanted-index li:nth-child(even) button { transform: rotate(.6deg); }
@@ -311,7 +312,8 @@ button:focus-visible, .page a:focus-visible {
   width: 100%;
   min-height: 24px;
   border: 0;
-  padding: .31em 0;
+  padding: 0;
+  vertical-align: top;
   background: transparent;
   text-align: left;
   color: inherit;
