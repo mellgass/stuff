@@ -145,8 +145,6 @@ button:focus-visible, .page a:focus-visible {
 }
 
 .page a:hover { text-decoration: underline; }
-.page a.poster { display: flex; flex: 1; width: 100%; min-height: 0; padding: 0; cursor: zoom-in; }
-.page .poster img { flex: none; height: 100%; margin: 0; }
 .page a + a { font-size: clamp(15px, 3.2vw, 38px); margin-top: .12em; }
 .page img {
   display: block;
@@ -276,3 +274,71 @@ button:focus-visible, .page a:focus-visible {
   #journal, .book-block, .cover, .open .cover, .open .cover-lining { transition: none; }
   .sheet.moving .page::before { animation: none; }
 }
+
+
+.wanted-index {
+  position: relative;
+  z-index: 3;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  border: 3px double #8f7558;
+  padding: 3% 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #493621;
+}
+.wanted-index h2 {
+  margin: 0 0 .25em;
+  text-align: center;
+  font: normal clamp(20px, 14cqw, 62px)/1.1 "Great Vibes", Georgia, serif;
+}
+.wanted-index ol {
+  margin: 0;
+  padding-left: 1.5em;
+  font: normal clamp(12px, 6.2cqw, 27px)/1.18 Georgia, serif;
+  font-variant-numeric: oldstyle-nums;
+}
+.wanted-index li + li { border-top: 1px solid #8f755844; }
+.wanted-index button {
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  padding: .35em .1em;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.wanted-index button:hover { text-decoration: underline; }
+.wanted-index small { display: block; font: italic .8em/1.15 Georgia, serif; }
+#wanted-dialog {
+  box-sizing: border-box;
+  width: min(92vw, 490px, 82vh);
+  max-height: 94vh;
+  max-height: 94dvh;
+  border: 0;
+  padding: 0;
+  color: #32251b;
+  background: #ecd9b2;
+  box-shadow: 0 12px 65px #20140999;
+}
+#wanted-dialog::backdrop { background: #1c150ed9; }
+.broadside {
+  position: relative;
+  margin: 11px;
+  padding: 20px 5% 18px;
+  border: 3px double #715941;
+  text-align: center;
+  background: radial-gradient(ellipse, #f7eacf, #e7d0a7);
+}
+.masthead {
+  margin: 4px 0 12px;
+  font: bold clamp(30px, 9vw, 62px)/1 Georgia, serif;
+  letter-spacing: .075em;
+}
+.broadside img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: multiply; }
+.broadside h2 { margin: .45em 0 0; font: bold clamp(23px, 6vw, 38px)/1.1 Georgia, serif; }
+.broadside p { margin: .4em 0 0; font: italic 16px Georgia, serif; }
+.dismiss { position: absolute; top: 0; right: 0; width: 36px; height: 36px; border: 0; background: transparent; color: #493621; font: 25px Georgia, serif; }

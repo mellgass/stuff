@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field journal</title>
-  <link rel="stylesheet" href="journal.css?v=3bf7112103">
+  <link rel="stylesheet" href="journal.css?v=0215b974c1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
-  <script defer src="journal.js?v=6314c8c2ca"></script>
+  <script defer src="journal.js?v=4f252b1b82"></script>
 </head>
 <body>
   <main id="journal" aria-label="Illustrated journal">
@@ -24,6 +24,15 @@
     </button>
     <span class="sr-only" id="reading-position" role="status"></span>
   </main>
+  <dialog id="wanted-dialog" aria-labelledby="poster-title">
+    <article class="broadside">
+      <button class="dismiss" type="button" aria-label="Close poster" autofocus>×</button>
+      <div class="masthead" aria-hidden="true">WANTED</div>
+      <img id="poster-art" alt="">
+      <h2 id="poster-title"></h2>
+      <p id="poster-detail" hidden></p>
+    </article>
+  </dialog>
   <script type="application/json" id="entries">
     [
       {
@@ -34,8 +43,8 @@
       },
       {
         "name": "Silksong",
-        "image": "assets/sketches/silksong.webp",
-        "alt": "The red Switch 2 Silksong case, with Hornet’s ivory mask framed by loops of golden silk.",
+        "image": "assets/sketches/silksong-alt.webp",
+        "alt": "The alternate Silksong case with Hornet’s ivory mask, a flower-shaped crimson cloak, and white roses.",
         "url": "https://www.fangamer.com/products/hollow-knight-silksong-physical-game-nintendo-switch-2"
       },
       {
@@ -103,10 +112,36 @@
         "url": "https://www.strictlylimitedgames.com/collections/retro-in-stock/products/abarenbo-tengu-zombie-nation-nsw-nes-compatible-game-bundle-ntsc"
       },
       {
-        "name": "Wanted poster",
-        "image": "assets/sketches/wanted.webp",
-        "fullSize": true,
-        "alt": "Wanted: Tin Star, Great Battle V, Sunset Riders (Sega Genesis), Lethal Enforcers 2 (Sega Genesis w/ Justifier), and Wild Gunman."
+        "name": "Most wanted",
+        "games": [
+          {
+            "name": "Tin Star",
+            "image": "assets/posters/tin-star.webp",
+            "alt": "The mechanical sheriff of East Driftwood on a frontier boardwalk."
+          },
+          {
+            "name": "Great Battle V",
+            "image": "assets/posters/great-battle-v.webp",
+            "alt": "The four armored crossover heroes in a frontier settlement."
+          },
+          {
+            "name": "Sunset Riders",
+            "detail": "Sega Genesis",
+            "image": "assets/posters/sunset-riders.webp",
+            "alt": "Billy and Cormano crossing a cattle stampede."
+          },
+          {
+            "name": "Lethal Enforcers 2",
+            "detail": "Sega Genesis w/ Justifier",
+            "image": "assets/posters/lethal-enforcers-2.webp",
+            "alt": "A frontier bank robbery inspired by the opening stage."
+          },
+          {
+            "name": "Wild Gunman",
+            "image": "assets/posters/wild-gunman.webp",
+            "alt": "A lone outlaw facing the player in a desert showdown."
+          }
+        ]
       }
     ]
   </script>

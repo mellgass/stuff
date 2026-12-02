@@ -20,6 +20,47 @@ let spread = 0;
 let requestedSpread = 0;
 let activeTurn = null;
 
+const posterDialog = document.getElementById("wanted-dialog");
+const posterTitle = document.getElementById("poster-title");
+const posterDetail = document.getElementById("poster-detail");
+const posterArt = document.getElementById("poster-art");
+posterDialog.querySelector(".dismiss").addEventListener("click", () => posterDialog.close());
+posterDialog.addEventListener("click", event => {
+  if (event.target === posterDialog) posterDialog.close();
+});
+
+function makeWantedList(entry) {
+  const frame = document.createElement("div");
+  frame.className = "wanted-index";
+  const heading = document.createElement("h2");
+  heading.textContent = entry.name;
+  const list = document.createElement("ol");
+  for (const game of entry.games) {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.textContent = game.name;
+    if (game.detail) {
+      const detail = document.createElement("small");
+      detail.textContent = game.detail;
+      button.append(detail);
+    }
+    button.addEventListener("click", () => {
+      posterTitle.textContent = game.name;
+      posterDetail.textContent = game.detail || "";
+      posterDetail.hidden = !game.detail;
+      posterArt.alt = game.alt;
+      posterArt.src = game.image;
+      posterDialog.showModal();
+    });
+    row.append(button);
+    list.append(row);
+  }
+  frame.append(heading, list);
+  return frame;
+}
+
 function makePage(index) {
   const page = document.createElement("section");
   page.className = "page " + (index % 2 ? "right" : "left");
@@ -34,19 +75,9 @@ function makePage(index) {
     image.alt = entry.alt || "Sketch of " + entry.name;
     image.decoding = "async";
     image.draggable = false;
-    if (entry.fullSize) {
-      const fullSize = document.createElement("a");
-      fullSize.className = "poster";
-      fullSize.href = entry.image;
-      fullSize.target = "_blank";
-      fullSize.rel = "noopener noreferrer";
-      fullSize.title = "View full-size wanted poster";
-      fullSize.append(image);
-      page.append(fullSize);
-    } else {
-      page.append(image);
-    }
+    page.append(image);
   }
+  if (entry.games) page.append(makeWantedList(entry));
   for (const item of [entry, entry.extra].filter(item => item?.url)) {
     const link = document.createElement("a");
     link.href = item.url;
@@ -187,7 +218,7 @@ function setOpen(value) {
   cover.setAttribute("aria-expanded", String(opened));
   cover.inert = opened;
   settleSpread();
-  const focusTarget = opened ? pages[2 * spread].querySelector("a") || binding : cover;
+  const focusTarget = opened ? pages[2 * spread].querySelector("a, button") || binding : cover;
   focusTarget.focus({ preventScroll: true });
 }
 
@@ -199,7 +230,7 @@ reducedMotion.addEventListener?.("change", () => {
   if (reducedMotion.matches && activeTurn) finishTurn();
 });
 document.addEventListener("keydown", event => {
-  if (!opened || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (posterDialog.open || !opened || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {
     case "Escape": setOpen(false); break;
     case "ArrowLeft": requestTurn(-1, !event.repeat); break;
