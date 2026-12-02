@@ -34,9 +34,20 @@ function makePage(index) {
     image.alt = entry.alt || "Sketch of " + entry.name;
     image.decoding = "async";
     image.draggable = false;
-    page.append(image);
+    if (entry.fullSize) {
+      const fullSize = document.createElement("a");
+      fullSize.className = "poster";
+      fullSize.href = entry.image;
+      fullSize.target = "_blank";
+      fullSize.rel = "noopener noreferrer";
+      fullSize.title = "View full-size wanted poster";
+      fullSize.append(image);
+      page.append(fullSize);
+    } else {
+      page.append(image);
+    }
   }
-  for (const item of [entry, entry.extra].filter(Boolean)) {
+  for (const item of [entry, entry.extra].filter(item => item?.url)) {
     const link = document.createElement("a");
     link.href = item.url;
     link.target = "_blank";

@@ -145,6 +145,8 @@ button:focus-visible, .page a:focus-visible {
 }
 
 .page a:hover { text-decoration: underline; }
+.page a.poster { display: flex; flex: 1; width: 100%; min-height: 0; padding: 0; cursor: zoom-in; }
+.page .poster img { flex: none; height: 100%; margin: 0; }
 .page a + a { font-size: clamp(15px, 3.2vw, 38px); margin-top: .12em; }
 .page img {
   display: block;
