@@ -359,3 +359,34 @@ button:focus-visible, .page a:focus-visible {
   font: 16px/1.2 Georgia, serif;
 }
 .dismiss:hover { text-decoration: underline; }
+
+#spare {
+  --size: min(36vw, 27svh, 240px);
+  --clearance: max(50px, calc(50svh - min(33.58vw, 357.15px)));
+  position: fixed;
+  z-index: 8;
+  left: calc(.61 * var(--size));
+  top: min(.64 * var(--size), calc(var(--clearance) - .56 * var(--size) - 5px));
+  width: var(--size);
+  aspect-ratio: .7;
+  transform: translate(-50%,-50%) rotate(-86deg);
+  padding: 0;
+  border: none;
+  border-radius: 5%;
+  background: transparent;
+  cursor: pointer;
+}
+@media (min-width: 1440px) {
+  #spare { left: 38px; top: calc(.6 * var(--size)); }
+}
+#spare img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(-6px 4px 6px #28150eb3);
+}
+#spare.reverse img { transform: scaleX(-1); }
+.green .cover-front, #spare.green img {
+  filter: hue-rotate(114deg) saturate(.55) brightness(.78) drop-shadow(3px 7px 8px #20160ec0);
+}
+.green .binding, .green .cover-lining { filter: hue-rotate(114deg) saturate(.55); }

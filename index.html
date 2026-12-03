@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field journal</title>
-  <link rel="stylesheet" href="journal.css?v=90cece24d8">
+  <link rel="stylesheet" href="journal.css?v=two-books1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Kalam:wght@400;700&amp;display=swap">
-  <script defer src="journal.js?v=4f252b1b82"></script>
+  <script defer src="journal.js?v=two-books1"></script>
 </head>
 <body>
+  <button id="spare" class="green" type="button" aria-label="Switch to green journal">
+    <img src="assets/wrap-cover.webp" alt="" draggable="false">
+  </button>
+  <script id="second-entries" type="application/json">[]</script>
   <main id="journal" aria-label="Illustrated journal">
     <div class="book-block" id="book-block" inert aria-hidden="true">
       <button type="button" class="binding" id="binding" aria-label="Close journal cover" aria-controls="book-block" title="Close journal cover"></button>

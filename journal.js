@@ -1,6 +1,12 @@
 "use strict";
 
-const entries = JSON.parse(document.getElementById("entries").textContent);
+const books = ["entries", "second-entries"].map(id => ({
+  entries: JSON.parse(document.getElementById(id).textContent),
+  position: 0,
+  open: false
+}));
+let book = books[0];
+let entries;
 const journal = document.getElementById("journal");
 const bookBlock = document.getElementById("book-block");
 const paper = document.getElementById("paper");
@@ -11,7 +17,7 @@ const nextButton = document.getElementById("next");
 const readingPosition = document.getElementById("reading-position");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const turnDuration = parseFloat(getComputedStyle(journal).getPropertyValue("--turn-time"));
-const spreadCount = Math.max(1, Math.ceil(entries.length / 2));
+let spreadCount;
 const pages = [];
 const sheets = [];
 
@@ -95,19 +101,27 @@ function makePage(index) {
 }
 
 // The two end pages lie on the boards. Every other page belongs to one leaf.
-paper.append(makePage(0));
-for (let i = 0; i < spreadCount - 1; i++) {
-  const sheet = document.createElement("div");
-  sheet.className = "sheet";
-  const front = makePage(2 * i + 1);
-  const back = makePage(2 * i + 2);
-  front.classList.add("front");
-  back.classList.add("back");
-  sheet.append(front, back);
-  paper.append(sheet);
-  sheets.push(sheet);
+function loadBook() {
+  entries = book.entries;
+  spreadCount = Math.max(book === books[1] ? 7 : 1, Math.ceil(entries.length / 2));
+  spread = requestedSpread = book.position;
+  paper.replaceChildren();
+  pages.length = sheets.length = 0;
+  paper.append(makePage(0));
+  for (let i = 0; i < spreadCount - 1; i++) {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    const front = makePage(2 * i + 1);
+    const back = makePage(2 * i + 2);
+    front.classList.add("front");
+    back.classList.add("back");
+    sheet.append(front, back);
+    paper.append(sheet);
+    sheets.push(sheet);
+  }
+  paper.append(makePage(2 * spreadCount - 1));
 }
-paper.append(makePage(2 * spreadCount - 1));
+loadBook();
 
 function updateControls() {
   const settled = !activeTurn && spread === requestedSpread;
@@ -144,7 +158,7 @@ function settleSpread() {
   updateControls();
   if (opened && spread === requestedSpread) {
     const titles = entries.slice(2 * spread, 2 * spread + 2).map(entry => entry.name);
-    readingPosition.textContent = titles.join(" and ") + ". Spread " + (spread + 1) + " of " + spreadCount + ".";
+    readingPosition.textContent = (titles.join(" and ") || "Blank pages") + ". Spread " + (spread + 1) + " of " + spreadCount + ".";
   }
 }
 
@@ -267,3 +281,52 @@ paper.addEventListener("click", event => {
 }, true);
 
 settleSpread();
+
+const spare = document.getElementById("spare");
+
+async function waitForCover() {
+  await Promise.allSettled(cover.getAnimations().map(animation => animation.finished));
+}
+
+spare.addEventListener("click", async () => {
+  spare.disabled = true;
+  book.open = opened;
+  setOpen(false);
+  journal.inert = true;
+  book.position = spread;
+  await waitForCover();
+
+  if (!reducedMotion.matches) {
+    const center = cover.getBoundingClientRect();
+    const corner = spare.getBoundingClientRect();
+    const dx = corner.x + corner.width / 2 - center.x - center.width / 2;
+    const dy = corner.y + corner.height / 2 - center.y - center.height / 2;
+    const ratio = spare.offsetWidth / center.width;
+    const timing = {duration: 540, easing: "cubic-bezier(.42,0,.22,1)"};
+    const outgoing = cover.animate([
+      {transformOrigin: "center", transform: "none"},
+      {transformOrigin: "center", transform: `translate(${dx}px,${dy}px) rotate(-86deg) scale(${ratio})`}
+    ], timing);
+    const incoming = spare.animate([
+      {transform: "translate(-50%,-50%) rotate(-86deg)"},
+      {transform: `translate(-50%,-50%) translate(${-dx}px,${-dy}px) rotate(0deg) scale(${1/ratio})`}
+    ], timing);
+    await Promise.allSettled([outgoing.finished, incoming.finished]);
+  }
+
+  spare.classList.toggle("reverse", journal.classList.contains("back-cover"));
+  book = book === books[0] ? books[1] : books[0];
+  const green = book === books[1];
+  journal.classList.toggle("green", green);
+  spare.classList.toggle("green", !green);
+  spare.setAttribute("aria-label", green ? "Switch to brown journal" : "Switch to green journal");
+  journal.style.transition = "none";
+  loadBook();
+  settleSpread();
+  journal.getBoundingClientRect();
+  journal.style.transition = "";
+  journal.inert = false;
+  spare.disabled = false;
+  if (book.open) setOpen(true);
+  else cover.focus({preventScroll: true});
+});
