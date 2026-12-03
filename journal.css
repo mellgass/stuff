@@ -50,10 +50,16 @@ button:focus-visible, .page a:focus-visible {
 
 .open .book-block {
   visibility: visible;
-  clip-path: inset(-18% -15% -20% -15%);
+  clip-path: none;
+  animation: reveal-spread var(--cover-time) var(--cover-ease);
   transition-delay: 0s;
 }
 
+@keyframes reveal-spread {
+  from { clip-path: var(--closed-edge, inset(-18% -15% -20% 50%)); }
+  to { clip-path: inset(-18% -15% -20% -15%); }
+}
+.back-cover .book-block { --closed-edge: inset(-18% 50% -20% -15%); }
 .back-cover:not(.open) .book-block { clip-path: inset(-18% 50% -20% -15%); }
 
 .binding {
@@ -74,7 +80,7 @@ button:focus-visible, .page a:focus-visible {
 .paper {
   position: absolute;
   inset: 0;
-  perspective: 2400px;
+  z-index: 1;
   perspective-origin: center;
   touch-action: pan-y pinch-zoom;
 }
@@ -161,27 +167,34 @@ button:focus-visible, .page a:focus-visible {
 .number { position: absolute; bottom: 2.2%; color: #927c5e; font: 12px Georgia, serif; }
 
 /* A sheet always owns its two entries. Only its angle and stack order change. */
+.turning .paper { perspective: 2400px; }
 .sheet {
   position: absolute;
   inset: 0 0 0 50%;
   pointer-events: none;
+}
+/* Keep resting pages flat so WebKit paints and hit-tests both halves together. */
+.sheet.turned:not(.moving) { inset: 0 50% 0 0; }
+.sheet.moving {
   transform-origin: left center;
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transform: rotateY(0deg);
 }
 
-.sheet.turned { transform: rotateY(-180deg); }
+.sheet.moving.turned { transform: rotateY(-180deg); }
 .sheet.moving { will-change: transform; }
 .sheet .page {
   inset: 0;
   width: 100%;
   padding: 8% 9%;
+}
+.sheet.moving .page {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.sheet .front { transform: translateZ(.35px); }
-.sheet .back { transform: rotateY(180deg) translateZ(.35px); }
+.sheet.moving .front { transform: translateZ(.35px); }
+.sheet.moving .back { transform: rotateY(180deg) translateZ(.35px); }
 .sheet.moving .page::before { animation: paper-shade var(--turn-time) ease-in-out; }
 @keyframes paper-shade { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
 
@@ -272,7 +285,7 @@ button:focus-visible, .page a:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   #journal, .book-block, .cover, .open .cover, .open .cover-lining { transition: none; }
-  .sheet.moving .page::before { animation: none; }
+  .open .book-block, .sheet.moving .page::before { animation: none; }
 }
 
 

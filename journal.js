@@ -165,6 +165,7 @@ function settleSpread() {
 function finishTurn() {
   if (!activeTurn) return;
   const { sheet, destination, animation } = activeTurn;
+  clearTimeout(activeTurn.timeout);
   activeTurn = null;
   if (animation) {
     animation.onfinish = null;
@@ -202,8 +203,13 @@ function playNextTurn() {
   activeTurn = { sheet, destination, animation };
   updatePageAccess();
   updateControls();
-  animation.onfinish = finishTurn;
-  animation.oncancel = finishTurn;
+  const complete = () => {
+    if (activeTurn?.animation === animation) finishTurn();
+  };
+  animation.onfinish = complete;
+  animation.oncancel = complete;
+  // Recover if the browser drops the animation event during initial paint.
+  activeTurn.timeout = setTimeout(complete, turnDuration + 250);
 }
 
 function requestTurn(direction, allowClose = true) {
