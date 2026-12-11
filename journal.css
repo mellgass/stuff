@@ -27,7 +27,7 @@ button:focus-visible, .page a:focus-visible {
 #journal {
   --cover-time: 510ms;
   --cover-ease: cubic-bezier(.42, 0, .22, 1);
-  --turn-time: 420ms;
+  --turn-time: 720ms;
   position: relative;
   width: min(94vw, 1000px, calc(140vh - 140px));
   width: min(94vw, 1000px, calc(140svh - 140px));
@@ -164,39 +164,58 @@ button:focus-visible, .page a:focus-visible {
   user-select: none;
   -webkit-user-drag: none;
 }
+.page .sketch-link {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+}
 .number { position: absolute; bottom: 2.2%; color: #927c5e; font: 12px Georgia, serif; }
 
-/* A sheet always owns its two entries. Only its angle and stack order change. */
-.turning .paper { perspective: 2400px; }
-.sheet {
+/* The controls and readable pages stay flat underneath a temporary leaf. */
+.turn-layer {
   position: absolute;
-  inset: 0 0 0 50%;
-  pointer-events: none;
-}
-/* Keep resting pages flat so WebKit paints and hit-tests both halves together. */
-.sheet.turned:not(.moving) { inset: 0 50% 0 0; }
-.sheet.moving {
-  transform-origin: left center;
-  -webkit-transform-style: preserve-3d;
-  transform-style: preserve-3d;
-  transform: rotateY(0deg);
-}
-
-.sheet.moving.turned { transform: rotateY(-180deg); }
-.sheet.moving { will-change: transform; }
-.sheet .page {
   inset: 0;
-  width: 100%;
-  padding: 8% 9%;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  animation: show-turn var(--turn-time) linear;
+  --half-turn: calc(var(--turn-time) / 2);
 }
-.sheet.moving .page {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+@keyframes show-turn { from, to { visibility: visible; } }
+
+.turn-layer .page { pointer-events: none; }
+.turn-layer .left { --edge-on: 90deg; transform-origin: right center; }
+.turn-layer .right { --edge-on: -90deg; transform-origin: left center; }
+.turn-layer .lifting, .turn-layer .landing {
+  will-change: transform;
+  z-index: 1;
 }
-.sheet.moving .front { transform: translateZ(.35px); }
-.sheet.moving .back { transform: rotateY(180deg) translateZ(.35px); }
-.sheet.moving .page::before { animation: paper-shade var(--turn-time) ease-in-out; }
-@keyframes paper-shade { 0%, 100% { opacity: 0; } 50% { opacity: .9; } }
+.turn-layer .lifting {
+  animation: lift-leaf var(--half-turn) cubic-bezier(.42, 0, .83, .72) both;
+}
+.turn-layer .landing {
+  animation: land-leaf var(--half-turn) cubic-bezier(.17, .28, .58, 1) var(--half-turn) both;
+}
+@keyframes lift-leaf {
+  from { transform: perspective(1400px) rotateY(0deg); }
+  to { transform: perspective(1400px) rotateY(var(--edge-on)); }
+}
+@keyframes land-leaf {
+  from { transform: perspective(1400px) rotateY(var(--edge-on)); }
+  to { transform: perspective(1400px) rotateY(0deg); }
+}
+.turn-layer .lifting::before, .turn-layer .landing::before {
+  z-index: 4;
+  animation: leaf-shade var(--half-turn) ease-in both;
+}
+.turn-layer .landing::before {
+  animation-direction: reverse;
+  animation-delay: var(--half-turn);
+}
+@keyframes leaf-shade { from { opacity: 0; } to { opacity: .92; } }
 
 .page-controls { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .corner {
@@ -222,7 +241,6 @@ button:focus-visible, .page a:focus-visible {
 .corner.cover-corner::after {
   background: linear-gradient(135deg, transparent 49%, #775139 50%, #ab8056 66%, #69432c 100%);
 }
-.book-block.turning .corner::after { opacity: 0; }
 
 .cover {
   position: absolute;
@@ -285,7 +303,8 @@ button:focus-visible, .page a:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   #journal, .book-block, .cover, .open .cover, .open .cover-lining { transition: none; }
-  .open .book-block, .sheet.moving .page::before { animation: none; }
+  .open .book-block { animation: none; }
+  .turn-layer { display: none; }
 }
 
 
@@ -408,4 +427,4 @@ button:focus-visible, .page a:focus-visible {
 #journal.touch-layout.open { perspective: none; transform: none; }
 .touch-layout.open .book-block { animation: none; transition: none; clip-path: none; }
 .touch-layout.open .cover { display: none; }
-.touch-layout .paper { background: #f3e3bf; }
+.paper { background-color: #f3e3bf; }

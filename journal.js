@@ -20,12 +20,10 @@ const touchLayout = window.matchMedia("(any-pointer: coarse)").matches || naviga
 journal.classList.toggle("touch-layout", touchLayout);
 let spreadCount;
 const pages = [];
-const sheets = [];
 
 let opened = false;
 let spread = 0;
-let requestedSpread = 0;
-let activeTurn = null;
+let turnLayer = null;
 
 const posterDialog = document.getElementById("wanted-dialog");
 const posterTitle = document.getElementById("poster-title");
@@ -83,13 +81,13 @@ function makePage(index) {
   if (!entry) return page;
 
   page.setAttribute("aria-label", "Page " + (index + 1));
-  if (entry.image) {
-    const image = document.createElement("img");
+  const image = entry.image ? document.createElement("img") : null;
+  if (image) {
     image.src = entry.image;
     image.alt = entry.alt || "Sketch of " + entry.name;
     image.decoding = "async";
     image.draggable = false;
-    page.append(image);
+    if (!entry.linkSketch) page.append(image);
   }
   if (entry.games) page.append(makeWantedList(entry));
   for (const item of [entry, entry.extra].filter(item => item?.url)) {
@@ -98,6 +96,10 @@ function makePage(index) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = item.name;
+    if (item === entry && entry.linkSketch && image) {
+      link.classList.add("sketch-link");
+      link.prepend(image);
+    }
     page.append(link);
   }
   const number = document.createElement("span");
@@ -108,38 +110,20 @@ function makePage(index) {
   return page;
 }
 
-// The two end pages lie on the boards. Every other page belongs to one leaf.
 function loadBook() {
   entries = book.entries;
   spreadCount = Math.max(book === books[1] ? 7 : 1, Math.ceil(entries.length / 2));
-  spread = requestedSpread = book.position;
+  spread = book.position;
   paper.replaceChildren();
-  pages.length = sheets.length = 0;
-  if (touchLayout) {
-    for (let index = 0; index < spreadCount * 2; index++) paper.append(makePage(index));
-    return;
-  }
-  paper.append(makePage(0));
-  for (let i = 0; i < spreadCount - 1; i++) {
-    const sheet = document.createElement("div");
-    sheet.className = "sheet";
-    const front = makePage(2 * i + 1);
-    const back = makePage(2 * i + 2);
-    front.classList.add("front");
-    back.classList.add("back");
-    sheet.append(front, back);
-    paper.append(sheet);
-    sheets.push(sheet);
-  }
-  paper.append(makePage(2 * spreadCount - 1));
+  pages.length = 0;
+  for (let index = 0; index < spreadCount * 2; index++) paper.append(makePage(index));
 }
 loadBook();
 
 function updateControls() {
-  const settled = !activeTurn && spread === requestedSpread;
   for (const [button, isCover, action, coverAction] of [
-    [previousButton, settled && spread === 0, "Previous pages", "Close front cover"],
-    [nextButton, settled && spread === spreadCount - 1, "Next pages", "Close back cover"]
+    [previousButton, spread === 0, "Previous pages", "Close front cover"],
+    [nextButton, spread === spreadCount - 1, "Next pages", "Close back cover"]
   ]) {
     const label = isCover ? coverAction : action;
     button.classList.toggle("cover-corner", isCover);
@@ -148,112 +132,73 @@ function updateControls() {
   }
 }
 
-function updatePageAccess() {
-  const destination = activeTurn ? activeTurn.destination : spread;
+function settleSpread() {
+  journal.classList.toggle("back-cover", spreadCount > 1 && spread === spreadCount - 1);
   for (const [index, page] of pages.entries()) {
-    const pageSpread = Math.floor(index / 2);
-    page.hidden = pageSpread !== spread && pageSpread !== destination;
-    const visible = opened && !activeTurn && pageSpread === spread && !!entries[index];
+    page.hidden = Math.floor(index / 2) !== spread;
+    const visible = opened && !page.hidden && !!entries[index];
     page.inert = !visible;
     page.setAttribute("aria-hidden", String(!visible));
   }
-}
-
-function settleSpread() {
-  journal.classList.toggle("back-cover", spreadCount > 1 && spread === spreadCount - 1);
-  sheets.forEach((sheet, index) => {
-    const onLeft = index < spread;
-    sheet.classList.toggle("turned", onLeft);
-    sheet.style.zIndex = onLeft ? index + 1 : sheets.length - index;
-  });
-  updatePageAccess();
   updateControls();
-  if (opened && spread === requestedSpread) {
+  if (opened) {
     const titles = entries.slice(2 * spread, 2 * spread + 2).map(entry => entry.name);
     readingPosition.textContent = (titles.join(" and ") || "Blank pages") + ". Spread " + (spread + 1) + " of " + spreadCount + ".";
   }
 }
 
-function finishTurn() {
-  if (!activeTurn) return;
-  const { sheet, destination, animation } = activeTurn;
-  clearTimeout(activeTurn.timeout);
-  activeTurn = null;
-  if (animation) {
-    animation.onfinish = null;
-    animation.oncancel = null;
-    animation.cancel();
-  }
-  sheet.classList.remove("moving");
-  bookBlock.classList.remove("turning");
-  spread = destination;
-  settleSpread();
-  playNextTurn();
+function clearTurn() {
+  turnLayer?.remove();
+  turnLayer = null;
 }
 
-function playNextTurn() {
-  if (!opened || activeTurn || requestedSpread === spread) return;
-  const forward = requestedSpread > spread;
-  const destination = spread + (forward ? 1 : -1);
-  if (touchLayout) {
-    spread = requestedSpread;
-    settleSpread();
-    const side = forward ? 1 : 0;
-    const page = pages[spread * 2 + side];
-    if (!reducedMotion.matches && page.animate) {
-      page.animate([{ opacity: .82 }, { opacity: 1 }], { duration: 180 });
-    }
-    return;
-  }
+function copyFace(index, role) {
+  const face = pages[index].cloneNode(true);
+  face.hidden = false;
+  face.classList.add(role);
+  return face;
+}
 
-  const sheet = sheets[Math.min(spread, destination)];
-  if (reducedMotion.matches || typeof sheet.animate !== "function") {
-    // No animation is pending, so a queued jump can settle in one paint.
-    spread = requestedSpread;
-    settleSpread();
-    return;
-  }
-
-  sheet.style.zIndex = sheets.length + 1;
-  sheet.classList.add("moving");
-  sheet.classList.toggle("turned", forward);
-  bookBlock.classList.add("turning");
-  const turnDuration = parseFloat(getComputedStyle(journal).getPropertyValue("--turn-time")) || 420;
-  const animation = sheet.animate(
-    [{ transform: forward ? "rotateY(0deg)" : "rotateY(-180deg)" },
-     { transform: forward ? "rotateY(-180deg)" : "rotateY(0deg)" }],
-    { duration: turnDuration, easing: "cubic-bezier(.43,.04,.29,1)" }
+// The actual spread is already in place. Only these decorative copies turn.
+function animateTurn(previous) {
+  const forward = spread > previous;
+  const oldLeft = previous * 2;
+  const newLeft = spread * 2;
+  const layer = document.createElement("div");
+  layer.className = "turn-layer";
+  layer.inert = true;
+  layer.setAttribute("aria-hidden", "true");
+  layer.append(
+    copyFace(forward ? oldLeft : oldLeft + 1, "stationary"),
+    copyFace(forward ? oldLeft + 1 : oldLeft, "lifting"),
+    copyFace(forward ? newLeft : newLeft + 1, "landing")
   );
-  activeTurn = { sheet, destination, animation };
-  updatePageAccess();
-  updateControls();
-  const complete = () => {
-    if (activeTurn?.animation === animation) finishTurn();
-  };
-  animation.onfinish = complete;
-  animation.oncancel = complete;
-  // Recover if the browser drops the animation event during initial paint.
-  activeTurn.timeout = setTimeout(complete, turnDuration + 250);
+  layer.addEventListener("animationend", event => {
+    if (event.target === layer && turnLayer === layer) clearTurn();
+  });
+  turnLayer = layer;
+  paper.append(layer);
 }
 
 function requestTurn(direction, allowClose = true) {
   if (!opened) return;
-  const target = requestedSpread + direction;
+  const target = spread + direction;
   if (target < 0 || target >= spreadCount) {
-    if (allowClose && !activeTurn && requestedSpread === spread) setOpen(false);
+    if (allowClose) setOpen(false);
     return;
   }
-  requestedSpread = target;
-  playNextTurn();
+  clearTurn();
+  const previous = spread;
+  spread = target;
+  settleSpread();
+  if (!reducedMotion.matches) animateTurn(previous);
 }
 
 function setOpen(value) {
   if (value === opened) return;
   opened = value;
   if (!opened) {
-    // Close immediately at the sheet in hand and discard any further queued turns.
-    requestedSpread = activeTurn ? activeTurn.destination : spread;
-    finishTurn();
+    clearTurn();
     readingPosition.textContent = "";
   }
   journal.classList.toggle("open", opened);
@@ -271,7 +216,7 @@ binding.addEventListener("click", () => setOpen(false));
 previousButton.addEventListener("click", () => requestTurn(-1));
 nextButton.addEventListener("click", () => requestTurn(1));
 reducedMotion.addEventListener?.("change", () => {
-  if (reducedMotion.matches && activeTurn) finishTurn();
+  if (reducedMotion.matches) clearTurn();
 });
 document.addEventListener("keydown", event => {
   if (posterDialog.open || !opened || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
