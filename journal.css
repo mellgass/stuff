@@ -43,16 +43,12 @@ button:focus-visible, .page a:focus-visible {
 .book-block {
   position: absolute;
   inset: 0;
-  visibility: hidden;
-  clip-path: inset(-18% -15% -20% 50%);
-  transition: clip-path var(--cover-time) var(--cover-ease), visibility 0s var(--cover-time);
+  display: none;
 }
 
 .open .book-block {
-  visibility: visible;
-  clip-path: none;
+  display: block;
   animation: reveal-spread var(--cover-time) var(--cover-ease);
-  transition-delay: 0s;
 }
 
 @keyframes reveal-spread {
@@ -60,7 +56,6 @@ button:focus-visible, .page a:focus-visible {
   to { clip-path: inset(-18% -15% -20% -15%); }
 }
 .back-cover .book-block { --closed-edge: inset(-18% 50% -20% -15%); }
-.back-cover:not(.open) .book-block { clip-path: inset(-18% 50% -20% -15%); }
 
 .binding {
   --lip-x: clamp(5px, 1.3vw, 12px);
@@ -88,6 +83,8 @@ button:focus-visible, .page a:focus-visible {
 .page {
   --shade-direction: 90deg;
   position: absolute;
+  /* The frame, ink and links all belong to this face of the paper. */
+  isolation: isolate;
   top: 0;
   bottom: 0;
   width: 50%;
@@ -183,6 +180,7 @@ button:focus-visible, .page a:focus-visible {
   visibility: hidden;
   animation: show-turn var(--turn-time) linear;
   --half-turn: calc(var(--turn-time) / 2);
+  --landing-ease: cubic-bezier(.17, .28, .58, 1);
 }
 @keyframes show-turn { from, to { visibility: visible; } }
 
@@ -190,22 +188,23 @@ button:focus-visible, .page a:focus-visible {
 .turn-layer .left { --edge-on: 90deg; transform-origin: right center; }
 .turn-layer .right { --edge-on: -90deg; transform-origin: left center; }
 .turn-layer .lifting, .turn-layer .landing {
+  visibility: hidden;
   will-change: transform;
   z-index: 1;
 }
 .turn-layer .lifting {
-  animation: lift-leaf var(--half-turn) cubic-bezier(.42, 0, .83, .72) both;
+  animation: lift-leaf var(--half-turn) cubic-bezier(.42, 0, .83, .72);
 }
 .turn-layer .landing {
-  animation: land-leaf var(--half-turn) cubic-bezier(.17, .28, .58, 1) var(--half-turn) both;
+  animation: land-leaf var(--half-turn) var(--landing-ease) var(--half-turn);
 }
 @keyframes lift-leaf {
-  from { transform: perspective(1400px) rotateY(0deg); }
-  to { transform: perspective(1400px) rotateY(var(--edge-on)); }
+  from { visibility: visible; transform: perspective(1400px) rotateY(0deg); }
+  to { visibility: visible; transform: perspective(1400px) rotateY(var(--edge-on)); }
 }
 @keyframes land-leaf {
-  from { transform: perspective(1400px) rotateY(var(--edge-on)); }
-  to { transform: perspective(1400px) rotateY(0deg); }
+  from { visibility: visible; transform: perspective(1400px) rotateY(var(--edge-on)); }
+  to { visibility: visible; transform: perspective(1400px) rotateY(0deg); }
 }
 .turn-layer .lifting::before, .turn-layer .landing::before {
   z-index: 4;
@@ -292,7 +291,27 @@ button:focus-visible, .page a:focus-visible {
   background: linear-gradient(90deg, #dfc9a0, #edddbe 10%, #f2e2c3);
   transform: rotateY(180deg) translateZ(1px);
 }
+#journal:not(.open) .cover-lining { visibility: hidden; }
 .open .cover-lining { opacity: 0; transition: opacity 100ms 350ms; }
+
+/* Close with just the two exposed sheets and the outside of the jacket. */
+.closing-cover > .turn-layer { --turn-time: var(--cover-time); }
+.closing-cover .stationary {
+  animation: tuck-paper var(--half-turn) var(--landing-ease) var(--half-turn) both;
+}
+.closing-cover .stationary.right { --tucked: inset(1% 1.5% 1% 100% round 4% / 3%); }
+.closing-cover .stationary.left { --tucked: inset(1% 100% 1% 1.5% round 4% / 3%); }
+@keyframes tuck-paper {
+  from { clip-path: inset(1% 1.5% round 4% / 3%); }
+  to { clip-path: var(--tucked); }
+}
+.jacket { position: absolute; inset: 0 0 0 50%; }
+.jacket.left { inset: 0 50% 0 0; }
+.closing-cover .cover {
+  transition: none;
+  animation: hold-cover var(--cover-time) linear;
+}
+@keyframes hold-cover { from, to { opacity: 0; } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
@@ -302,7 +321,7 @@ button:focus-visible, .page a:focus-visible {
   .number { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #journal, .book-block, .cover, .open .cover, .open .cover-lining { transition: none; }
+  #journal, .cover, .open .cover, .open .cover-lining { transition: none; }
   .open .book-block { animation: none; }
   .turn-layer { display: none; }
 }
@@ -425,6 +444,6 @@ button:focus-visible, .page a:focus-visible {
 
 /* Keep the touch controls and both pages on a single, unclipped plane. */
 #journal.touch-layout.open { perspective: none; transform: none; }
-.touch-layout.open .book-block { animation: none; transition: none; clip-path: none; }
+.touch-layout.open .book-block { animation: none; }
 .touch-layout.open .cover { display: none; }
 .paper { background-color: #f3e3bf; }

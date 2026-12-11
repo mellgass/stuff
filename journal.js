@@ -150,6 +150,7 @@ function settleSpread() {
 function clearTurn() {
   turnLayer?.remove();
   turnLayer = null;
+  journal.classList.remove("closing-cover");
 }
 
 function copyFace(index, role) {
@@ -159,25 +160,45 @@ function copyFace(index, role) {
   return face;
 }
 
-// The actual spread is already in place. Only these decorative copies turn.
-function animateTurn(previous) {
-  const forward = spread > previous;
-  const oldLeft = previous * 2;
-  const newLeft = spread * 2;
+// The actual destination stays interactive beneath these decorative faces.
+function showTurn(host, ...faces) {
   const layer = document.createElement("div");
   layer.className = "turn-layer";
   layer.inert = true;
   layer.setAttribute("aria-hidden", "true");
-  layer.append(
-    copyFace(forward ? oldLeft : oldLeft + 1, "stationary"),
-    copyFace(forward ? oldLeft + 1 : oldLeft, "lifting"),
-    copyFace(forward ? newLeft : newLeft + 1, "landing")
-  );
+  layer.append(...faces);
   layer.addEventListener("animationend", event => {
     if (event.target === layer && turnLayer === layer) clearTurn();
   });
   turnLayer = layer;
-  paper.append(layer);
+  host.append(layer);
+}
+
+function animateTurn(previous) {
+  const forward = spread > previous;
+  const oldLeft = previous * 2;
+  const newLeft = spread * 2;
+  showTurn(
+    paper,
+    copyFace(forward ? oldLeft : oldLeft + 1, "stationary"),
+    copyFace(forward ? oldLeft + 1 : oldLeft, "lifting"),
+    copyFace(forward ? newLeft : newLeft + 1, "landing")
+  );
+}
+
+function animateClose() {
+  const back = journal.classList.contains("back-cover");
+  const left = spread * 2;
+  const jacket = document.createElement("div");
+  jacket.className = "jacket landing " + (back ? "left" : "right");
+  jacket.append(cover.querySelector(".cover-front").cloneNode(true));
+  journal.classList.add("closing-cover");
+  showTurn(
+    journal,
+    copyFace(back ? left : left + 1, "stationary"),
+    copyFace(back ? left + 1 : left, "lifting"),
+    jacket
+  );
 }
 
 function requestTurn(direction, allowClose = true) {
@@ -196,9 +217,10 @@ function requestTurn(direction, allowClose = true) {
 
 function setOpen(value) {
   if (value === opened) return;
+  clearTurn();
   opened = value;
   if (!opened) {
-    clearTurn();
+    if (!reducedMotion.matches) animateClose();
     readingPosition.textContent = "";
   }
   journal.classList.toggle("open", opened);
