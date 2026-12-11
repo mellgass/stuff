@@ -46,7 +46,14 @@ function makeWantedList(entry) {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-haspopup", "dialog");
-    button.textContent = game.name;
+    if (game.owned) {
+      const title = document.createElement("s");
+      title.textContent = game.name;
+      button.append(title);
+      button.setAttribute("aria-label", game.name + " (owned)");
+    } else {
+      button.textContent = game.name;
+    }
     if (game.detail) {
       const detail = document.createElement("small");
       detail.textContent = game.detail;
