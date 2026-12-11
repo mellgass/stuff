@@ -403,3 +403,9 @@ button:focus-visible, .page a:focus-visible {
   filter: hue-rotate(114deg) saturate(.55) brightness(.78) drop-shadow(3px 7px 8px #20160ec0);
 }
 .green .binding, .green .cover-lining { filter: hue-rotate(114deg) saturate(.55); }
+
+/* Keep the touch controls and both pages on a single, unclipped plane. */
+#journal.touch-layout.open { perspective: none; transform: none; }
+.touch-layout.open .book-block { animation: none; transition: none; clip-path: none; }
+.touch-layout.open .cover { display: none; }
+.touch-layout .paper { background: #f3e3bf; }

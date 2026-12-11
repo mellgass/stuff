@@ -16,7 +16,8 @@ const previousButton = document.getElementById("prev");
 const nextButton = document.getElementById("next");
 const readingPosition = document.getElementById("reading-position");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const turnDuration = parseFloat(getComputedStyle(journal).getPropertyValue("--turn-time"));
+const touchLayout = window.matchMedia("(any-pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+journal.classList.toggle("touch-layout", touchLayout);
 let spreadCount;
 const pages = [];
 const sheets = [];
@@ -114,6 +115,10 @@ function loadBook() {
   spread = requestedSpread = book.position;
   paper.replaceChildren();
   pages.length = sheets.length = 0;
+  if (touchLayout) {
+    for (let index = 0; index < spreadCount * 2; index++) paper.append(makePage(index));
+    return;
+  }
   paper.append(makePage(0));
   for (let i = 0; i < spreadCount - 1; i++) {
     const sheet = document.createElement("div");
@@ -190,6 +195,17 @@ function playNextTurn() {
   if (!opened || activeTurn || requestedSpread === spread) return;
   const forward = requestedSpread > spread;
   const destination = spread + (forward ? 1 : -1);
+  if (touchLayout) {
+    spread = requestedSpread;
+    settleSpread();
+    const side = forward ? 1 : 0;
+    const page = pages[spread * 2 + side];
+    if (!reducedMotion.matches && page.animate) {
+      page.animate([{ opacity: .82 }, { opacity: 1 }], { duration: 180 });
+    }
+    return;
+  }
+
   const sheet = sheets[Math.min(spread, destination)];
   if (reducedMotion.matches || typeof sheet.animate !== "function") {
     // No animation is pending, so a queued jump can settle in one paint.
@@ -202,6 +218,7 @@ function playNextTurn() {
   sheet.classList.add("moving");
   sheet.classList.toggle("turned", forward);
   bookBlock.classList.add("turning");
+  const turnDuration = parseFloat(getComputedStyle(journal).getPropertyValue("--turn-time")) || 420;
   const animation = sheet.animate(
     [{ transform: forward ? "rotateY(0deg)" : "rotateY(-180deg)" },
      { transform: forward ? "rotateY(-180deg)" : "rotateY(0deg)" }],
